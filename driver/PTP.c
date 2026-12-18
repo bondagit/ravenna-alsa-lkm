@@ -356,7 +356,17 @@ EDispatchResult process_PTP_packet(TClock_PTP* self, TUDPPacketBase* pUDPPacketB
                         memcpy(&ui64_AnnouncedGMID, pPTPV2MsgAnnouncePacket->V2MsgAnnounce.byGrandmasterClockIdentity, sizeof(ui64_AnnouncedGMID));
                         if (ui64_AnnouncedGMID != self->m_ui64PTPMaster_GMID)
                         {
-                            printk("[%u] Updating PTP Master GMID to %llu\n", self->m_pEth_netfilter->nic_id, ui64_AnnouncedGMID);
+                            uint64_t v = *(uint64_t*)pPTPV2MsgAnnouncePacket->V2MsgAnnounce.byGrandmasterClockIdentity;
+                            printk("[%u] Updating PTP Master GMID to %02X-%02X-%02X-%02X-%02X-%02X-%02X-%02X\n",
+                                   self->m_pEth_netfilter->nic_id,
+                                   (unsigned)((v >>  0) & 0xFF),
+                                   (unsigned)((v >>  8) & 0xFF),
+                                   (unsigned)((v >> 16) & 0xFF),
+                                   (unsigned)((v >> 24) & 0xFF),
+                                   (unsigned)((v >> 32) & 0xFF),
+                                   (unsigned)((v >> 40) & 0xFF),
+                                   (unsigned)((v >> 48) & 0xFF),
+                                   (unsigned)((v >> 56) & 0xFF));
                         }
                         // save announce time
                         self->m_ui64PTPMaster_GMID = ui64_AnnouncedGMID;
