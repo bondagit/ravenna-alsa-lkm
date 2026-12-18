@@ -721,6 +721,14 @@ int ProcessRTPAudioPacket(TRTP_audio_stream* self, TRTPPacketBase* pRTPPacketBas
 
 	ui64LastAudioSampleReceivedSAC = ui64RTPSAC + ui32NbOfSamplesInThisPacket;
 
+    uint32_t ui32JitterBufferLength = pManager->get_live_in_jitter_buffer_length(pManager->user);
+	if (ui32JitterBufferLength == 0 || ui64RTPSAC < ui64GlobalSAC ||
+		    ui64LastAudioSampleReceivedSAC > ui64GlobalSAC + ui32JitterBufferLength)
+	{
+		self->m_ui32WrongRTPSACCounter++;
+		return 0;
+	}
+
 	bCopyRTPAudioToLivesIn = true;
 	// ST2022-7
 	pAttachedStream = self->m_tRTPStream.m_pAttachedStream;
